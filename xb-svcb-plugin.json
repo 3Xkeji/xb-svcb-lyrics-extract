@@ -1,0 +1,198 @@
+{
+  "id": "com.xbsvcb.lyrics-extract",
+  "name": "歌词提取",
+  "version": "1.6.0",
+  "description": "从歌曲/人声里识别歌词，输出带时间轴的 LRC、TXT、SRT；自带页面（三语、文件浏览、实时进度）。创作者：3X科技 · DeepSeek（AI 协作）。",
+  "author": "3X科技 · DeepSeek（AI 协作）",
+  "runtime": "hybrid",
+  "python": {
+    "entry": "plugin.py"
+  },
+  "frontend": {
+    "entry": "dist/frontend/index.html"
+  },
+  "permissions": [
+    "python.execute",
+    "filesystem.plugin",
+    "filesystem.data",
+    "process"
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "title": "歌词提取",
+      "description": "用法：①填音频文件 ②选识别模型（Paraformer 时间轴准 / SenseVoice 更准）和计算设备（CPU / N 卡 / A 卡）③选输出格式 ④点环境自检 ⑤点开始提取 ⑥点查看进度。LRC / TXT / SRT 会写在音频旁边；首次运行会下载模型。",
+      "fields": [
+        {
+          "id": "audio",
+          "label": "音频文件",
+          "type": "text",
+          "placeholder": "G:\\music\\song.mp3",
+          "help": "支持 wav / mp3 / flac / m4a / aac / ogg / opus / wma；mp3 / m4a 依赖自带的 ffmpeg"
+        },
+        {
+          "id": "formats",
+          "label": "输出格式",
+          "type": "select",
+          "default": "lrc+txt",
+          "options": [
+            {
+              "label": "LRC + TXT（推荐）",
+              "value": "lrc+txt"
+            },
+            {
+              "label": "只要 LRC（带时间轴）",
+              "value": "lrc"
+            },
+            {
+              "label": "只要 TXT（纯歌词）",
+              "value": "txt"
+            },
+            {
+              "label": "只要 SRT（字幕）",
+              "value": "srt"
+            },
+            {
+              "label": "全部（LRC + TXT + SRT）",
+              "value": "all"
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "label": "识别模型",
+          "type": "select",
+          "default": "paraformer",
+          "options": [
+            {
+              "label": "Paraformer（中文，逐句时间轴，快）",
+              "value": "paraformer"
+            },
+            {
+              "label": "SenseVoice（更准，中英日韩粤，按停顿分句）",
+              "value": "sensevoice"
+            }
+          ],
+          "help": "识别总觉得错字多就换 SenseVoice；它按停顿给时间轴，不是逐字对齐"
+        },
+        {
+          "id": "enhance",
+          "label": "人声增强（降噪 + 音量归一化）",
+          "type": "switch",
+          "default": true,
+          "help": "带伴奏、噪声的音频建议打开；纯人声或录音很干净时可以关掉对比一下"
+        },
+        {
+          "id": "device",
+          "label": "计算设备",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "label": "自动（有显卡就用 GPU）",
+              "value": "auto"
+            },
+            {
+              "label": "CPU",
+              "value": "cpu"
+            },
+            {
+              "label": "NVIDIA 显卡（CUDA）",
+              "value": "nvidia"
+            },
+            {
+              "label": "AMD 显卡（ROCm）",
+              "value": "amd"
+            }
+          ],
+          "help": "GPU 需要解释器里的 torch 是对应版本（CUDA 版或 ROCm 版）；现在装的是 +cpu 版会自动退回 CPU，点“环境自检”能看到情况"
+        },
+        {
+          "id": "output_dir",
+          "label": "输出目录（可选）",
+          "type": "text",
+          "placeholder": "留空 = 写在音频旁边",
+          "help": "目录不存在会自动创建"
+        },
+        {
+          "id": "punctuate",
+          "label": "自动断句（标点模型）",
+          "type": "switch",
+          "default": true,
+          "help": "只对 Paraformer 生效：一行一句、带标点；SenseVoice 自带标点，不读这个开关"
+        },
+        {
+          "id": "interpreter",
+          "label": "Python 解释器（可选）",
+          "type": "text",
+          "placeholder": "留空自动检测",
+          "help": "必须能 import funasr 和 torch，默认用 G:\\XB-SVCB\\.venv-seedvc\\Scripts\\python.exe"
+        },
+        {
+          "id": "job_id",
+          "label": "任务 ID（可选）",
+          "type": "text",
+          "placeholder": "留空查看最近一次任务",
+          "help": "格式如 20261205-140000"
+        }
+      ],
+      "actions": [
+        "probe",
+        "start",
+        "status",
+        "cancel"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "probe",
+      "label": "环境自检",
+      "type": "python",
+      "handler": "probe_env"
+    },
+    {
+      "id": "start",
+      "label": "开始提取",
+      "type": "python",
+      "handler": "start"
+    },
+    {
+      "id": "status",
+      "label": "查看进度",
+      "type": "python",
+      "handler": "status"
+    },
+    {
+      "id": "cancel",
+      "label": "取消任务",
+      "type": "python",
+      "handler": "cancel"
+    },
+    {
+      "id": "labels",
+      "label": "界面文案 / UI labels",
+      "type": "python",
+      "handler": "ui"
+    },
+    {
+      "id": "live",
+      "label": "实时进度",
+      "type": "python",
+      "handler": "live"
+    },
+    {
+      "id": "browse",
+      "label": "浏览文件",
+      "type": "python",
+      "handler": "browse"
+    },
+    {
+      "id": "copyin",
+      "label": "复制文件",
+      "type": "python",
+      "handler": "copyin"
+    }
+  ],
+  "workflow": {}
+}
