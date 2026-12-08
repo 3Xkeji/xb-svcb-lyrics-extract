@@ -1,7 +1,7 @@
 {
   "id": "com.xbsvcb.lyrics-extract",
   "name": "歌词提取",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "从歌曲/人声里识别歌词，输出带时间轴的 LRC、TXT、SRT；自带页面（三语、文件浏览、实时进度）。创作者：3X科技 · DeepSeek（AI 协作）。",
   "author": "3X科技 · DeepSeek（AI 协作）",
   "runtime": "hybrid",
